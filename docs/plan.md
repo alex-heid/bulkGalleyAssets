@@ -40,7 +40,7 @@ One package works for both, so fixes only have to be made once.
 
 I checked with an empty plugin that one package loads in 3.3.0-10, 3.3.0-25 and 3.5.0-7. The shared code has to be written for PHP 7.3, which OJS 3.3 is built for.
 
-I recommend upgrading the four older 3.3 installs to 3.3.0-25. From that release on, each new version of an article gets its own copy of the galley files. Versions created before the upgrade still share theirs. The plugin doesn't depend on the upgrade.
+I recommend upgrading the four older 3.3 installs to 3.3.0-25. There, each new version of an article gets its own copy of the galley files. Versions created before the upgrade still share theirs. The plugin doesn't depend on the upgrade.
 
 ## Steps, one pull request each
 
