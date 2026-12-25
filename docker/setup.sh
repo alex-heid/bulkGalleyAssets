@@ -11,7 +11,7 @@ if [ ! -f .env ]; then
     umask 077
     cat > .env <<EOF
 # Created by setup.sh. Local test values only; never commit this file.
-OJS_VERSION=${OJS_VERSION:-3_5_0-7}
+OJS_VERSION=${OJS_VERSION:-3_5_0-6}
 OJS_PORT=${OJS_PORT:-8080}
 DB_PASSWORD=$(random_password)
 OJS_TEST_PASSWORD=$(random_password)
@@ -26,7 +26,7 @@ set +a
 case "$OJS_VERSION" in
   3_5_*) ;;
   *)
-    echo "The sample journal only works with OJS 3.5 so far, not ${OJS_VERSION}." >&2
+    echo "This script only supports OJS 3.5 so far, not ${OJS_VERSION}." >&2
     echo "Delete docker/.env to choose another version." >&2
     exit 1
     ;;

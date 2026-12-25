@@ -4,8 +4,8 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 
 ## Rules
 
-- Support the owner's OJS installs, which range from **3.2.x to 3.5.0-7**, with one package. Build for 3.5 first. See "Older OJS versions".
-- Check hooks, classes and APIs in the OJS source for every supported line. Don't guess. Clone `pkp/ojs` with the submodules `lib/pkp` and `lib/ui-library` outside this repository.
+- Support the owner's OJS installs with one package: **3.5.0-6** and **3.3.0-10, -11, -13, -22 and -25**. Build for 3.5 first. See "OJS 3.3".
+- Check hooks, classes and APIs in the OJS source for the tags of those releases (such as `3_3_0-10`). Don't guess. Clone `pkp/ojs` with the submodules `lib/pkp` and `lib/ui-library` outside this repository.
 - Work only in this repository. Never modify OJS core.
 - One branch and one pull request per change. Never merge; the owner does that.
 - Enforce OJS permissions and allowed file types on the server for every upload.
@@ -15,13 +15,13 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 
 ## Test install
 
-- `docker/setup.sh` starts, installs and seeds OJS 3.5. Older lines are not supported by the script yet. It is safe to run again. Users: `admin`, `editor` (section editor), `author`; password in `docker/.env`.
+- `docker/setup.sh` starts, installs and seeds OJS 3.5.0-6. OJS 3.3 is not supported by the script yet. It is safe to run again. Users: `admin`, `editor` (section editor), `author`; password in `docker/.env`.
 - `docker compose -f docker/compose.yaml down -v` deletes it. Also remove `docker/.env` to change the version.
 - `docker compose -f docker/compose.yaml logs ojs` shows PHP errors.
 - The repository is mounted read-only as `plugins/generic/bulkGalleyAssets`, so edits are live. The folder name must stay `bulkGalleyAssets`: OJS derives the class `APP\plugins\generic\bulkGalleyAssets\BulkGalleyAssetsPlugin` from it.
 - Submission 1 is a draft, submission 2 is published. The sample galleys reference `missing-figure.png` on purpose.
 
-## How OJS 3.5.0-7 handles dependent files
+## How OJS 3.5.0-6 handles dependent files
 
 Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is from reading the source.
 
@@ -33,7 +33,7 @@ Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is f
 - Default genres have the keys `IMAGE` and `STYLE`. A journal can rename or disable them, so look them up by key and check that they are enabled.
 
 **Uploads**
-- `POST submissions/{id}/files` refuses dependent files, even for editors (tested: 401). Use a component handler, loaded through the hook `LoadComponentHandler`, because that also exists in 3.2 to 3.4. The API hooks differ: `APIHandler::endpoints::plugin` is new in 3.5, and `APIHandler::endpoints` no longer works there.
+- `POST submissions/{id}/files` refuses dependent files, even for editors (tested: 401). Use a component handler, loaded through the hook `LoadComponentHandler`, because that also exists in 3.3. The API hooks differ: 3.5 has `APIHandler::endpoints::plugin`, 3.3 has `APIHandler::endpoints`.
 - Guard it like `FileUploadWizardHandler::authorize()` does for dependent files: `SubmissionFileAccessPolicy` with `SUBMISSION_FILE_ACCESS_MODIFY` on the galley file. The policy reads `stageId` from the request. Component handlers must call `$request->checkCSRF()` themselves.
 - `POST temporaryFiles` accepts one file per request and needs the CSRF token (tested).
 - **OJS does not check file types here.** The upload wizard accepted a file named `shell.php` as an image (tested). The plugin must check them itself.
@@ -50,21 +50,23 @@ Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is f
 - The galley list is a Vue component with the Pinia store `galleyManager`. Add a menu item with `pkp.registry.storeExtend('galleyManager', …)` and `store.extender.extendFn('getItemActions', …)` (tested).
 - Shared code is in `pkp.modules` (`useModal`, `useFetch`, `useLocalize`, …). Guide: `lib/ui-library/src/docs/guide/Plugins/Plugins.mdx`.
 
-## Older OJS versions
+## OJS 3.3
 
-From the source of 3.2.1-5, 3.3.0-25 and 3.4.0-13, unless marked as tested.
+From the source of all five 3.3.0 releases listed under Rules, unless marked as tested.
 
-| | 3.2 | 3.3 | 3.4 | 3.5 |
-| --- | --- | --- | --- | --- |
-| Oldest PHP OJS builds for | 7.2 | 7.3 | 8.0 | 8.2 |
-| Classes | `import()`, no namespaces | `import()`, no namespaces | namespaces | namespaces |
-| Submission files | `SubmissionFileManager`, `SubmissionFileDAO`; a file ID plus a revision | `Services::get('submissionFile')` | `Repo::submissionFile()` | `Repo::submissionFile()` |
-| Galley list | old grid | old grid | old grid | Vue, Pinia store `galleyManager` |
-| A new version of an article copies its galley files | **no, versions share them** | yes | yes | yes |
-| `url(name)` in HTML galleys is replaced | no | yes | yes | yes |
+- No namespaces; classes load with `import()`. OJS builds for PHP 7.3, so code shared with 3.5 must run on PHP 7.3 and must not use OJS classes. Keep what differs in a small adapter for each line.
+- Submission files: `Services::get('submissionFile')` with `getMany()`, `add($file, $request)` and `edit($file, $params, $request)`.
+- The galley list is an old grid, and `ArticleGalleyGridHandler::initFeatures()` never calls its hook. To add a row action, use `TemplateManager::fetch`: the template variable `row` is assigned before the hook runs. Not tested yet.
+- `POST temporaryFiles`, `LoadComponentHandler` and the upload wizard's permission check for dependent files exist in all five.
+- One package can load in both lines (tested with an empty plugin on 3.3.0-10, 3.3.0-25 and 3.5.0-7). 3.3 loads `index.php`; 3.5 loads the namespaced `BulkGalleyAssetsPlugin.php` first.
+- Official images exist for all five. The web installer completed on 3.3.0-10 and 3.3.0-25 (tested). It needs the locale `en_US`, not `en`.
 
-- One package can load in all four (tested with an empty plugin on 3.2.1-0, 3.3.0-25, 3.4.0-13 and 3.5.0-7). 3.2 and 3.3 load `index.php`; 3.4 and 3.5 load the namespaced `BulkGalleyAssetsPlugin.php` first.
-- Shared PHP must run on PHP 7.2 and must not use OJS classes. Keep everything that differs between lines in a small adapter for each line.
-- In the old grid, `ArticleGalleyGridHandler::initFeatures()` never calls its hook. To add a row action, use `TemplateManager::fetch`: the template variable `row` is assigned before the hook runs. Not tested yet.
-- `POST temporaryFiles` and the upload wizard's permission check for dependent files exist in all four.
-- Official images exist for 3.2.1-0 to 3.2.1-4, 3.3 and 3.4. The web installer completed on 3.2.1-0, 3.3.0-25 and 3.4.0-13 (tested). 3.2 and 3.3 need the locale `en_US`, not `en`.
+Differences between the 3.3.0 releases:
+
+| | -10 | -11, -13, -22 | -25 |
+| --- | --- | --- | --- |
+| A new version of an article gets its own copy of the galley files | **no, versions share them** | **no, versions share them** | yes |
+| `url(name)` in HTML galleys is replaced | no | yes | yes |
+| Authors can no longer change their own galley files once published | no | no | yes |
+
+3.5.0-6 behaves like 3.3.0-25 in all three rows.
