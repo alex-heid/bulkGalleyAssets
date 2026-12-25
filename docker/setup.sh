@@ -23,6 +23,14 @@ set -a
 # shellcheck disable=SC1091
 . ./.env
 set +a
+case "$OJS_VERSION" in
+  3_5_*) ;;
+  *)
+    echo "The sample journal only works with OJS 3.5 so far, not ${OJS_VERSION}." >&2
+    echo "Delete docker/.env to choose another version." >&2
+    exit 1
+    ;;
+esac
 base_url="http://localhost:${OJS_PORT}"
 
 ojs() { docker compose exec -T "$@"; }

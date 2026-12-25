@@ -16,7 +16,7 @@ This starts OJS at <http://localhost:8080/testjournal> with a sample journal, a 
 
 Sign in as `admin`, `editor` or `author`. The password is `OJS_TEST_PASSWORD` in `docker/.env`, which the script creates on first run.
 
-To use another OJS version or port, delete the install and start again:
+To use another OJS 3.5 release or port, delete the install and start again:
 
 ```sh
 docker compose -f docker/compose.yaml down -v
@@ -24,4 +24,4 @@ rm docker/.env
 OJS_VERSION=3_5_0-7 OJS_PORT=8081 docker/setup.sh
 ```
 
-The version must be a tag of the [official OJS image](https://hub.docker.com/r/pkpofficial/ojs/tags).
+The version must be a tag of the [official OJS image](https://hub.docker.com/r/pkpofficial/ojs/tags). Older OJS lines (3.2 to 3.4) are planned but not supported by this script yet.
