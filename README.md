@@ -2,7 +2,7 @@
 
 A plugin for Open Journal Systems (OJS) that attaches many images and stylesheets to an HTML or XML galley at once.
 
-**Status: in development.** On OJS 3.5 the plugin can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. There you can add several images and stylesheets at once, choose what happens to files that already exist, and see which files the galley refers to are still missing. ZIP files and OJS 3.3 are not supported yet. See [the plan for version 1](docs/plan.md).
+**Status: in development.** On OJS 3.5 the plugin can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. There you can add several images and stylesheets at once, or a ZIP that contains them, choose what happens to files that already exist, and see which files the galley refers to are still missing. OJS 3.3 is not supported yet. See [the plan for version 1](docs/plan.md).
 
 ## Local test install
 
@@ -22,7 +22,7 @@ cd bulkGalleyAssets
 docker/setup.sh
 ```
 
-This starts OJS at <http://localhost:8080/testjournal> with a sample journal, a draft article and a published article. Each article has an HTML and an XML galley without images. Sample images and stylesheets to upload are in `docker/seed/fixtures/assets/`.
+This starts OJS at <http://localhost:8080/testjournal> with a sample journal, a draft article and a published article. Each article has an HTML and an XML galley without images. Sample images and stylesheets to upload are in `docker/seed/fixtures/assets/`. A sample ZIP is in `docker/seed/fixtures/sample-files.zip`, with two deliberate problems: two files named `logo.png` and a text file.
 
 Sign in as `admin`, `editor` or `author`. The password is `OJS_TEST_PASSWORD` in `docker/.env`, which the script creates on first run. To see it, run `grep OJS_TEST_PASSWORD docker/.env`.
 

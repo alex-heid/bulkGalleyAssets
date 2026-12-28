@@ -16,11 +16,14 @@ use APP\facades\Repo;
 use APP\handler\Handler;
 use APP\plugins\generic\bulkGalleyAssets\classes\FileChecker;
 use APP\plugins\generic\bulkGalleyAssets\classes\ReferenceChecker;
+use APP\plugins\generic\bulkGalleyAssets\classes\ZipReader;
 use APP\submission\Submission;
 use Illuminate\Support\Facades\DB;
+use PKP\core\Core;
 use PKP\core\JSONMessage;
 use PKP\db\DAORegistry;
 use PKP\file\TemporaryFile;
+use PKP\file\TemporaryFileDAO;
 use PKP\file\TemporaryFileManager;
 use PKP\security\authorization\SubmissionFileAccessPolicy;
 use PKP\security\Role;
@@ -30,6 +33,10 @@ use PKP\submissionFile\SubmissionFile;
 
 class GalleyAssetsHandler extends Handler
 {
+    /** Limits for one ZIP, so that a small upload can't fill the server's disk */
+    private const ZIP_MAX_FILES = 500;
+    private const ZIP_MAX_UNPACKED_MB = 200;
+
     public function __construct()
     {
         parent::__construct();
@@ -112,7 +119,7 @@ class GalleyAssetsHandler extends Handler
         return new JSONMessage(true, [
             'attachedCount' => count($names),
             'isPublished' => $this->isPublished($galleyFile),
-            'extensions' => FileChecker::extensions(),
+            'extensions' => [...FileChecker::extensions(), 'zip'],
             'maxFileSize' => $this->maxFileSize(),
             'missing' => $result['missing'],
             'problems' => $problems,
@@ -120,7 +127,8 @@ class GalleyAssetsHandler extends Handler
     }
 
     /**
-     * Check one uploaded file and keep it as a temporary file. This doesn't change the galley.
+     * Check one uploaded file, or the files in a ZIP, and keep what can be used as
+     * temporary files. This doesn't change the galley.
      */
     public function uploadFile(array $args, Request $request): JSONMessage
     {
@@ -137,30 +145,144 @@ class GalleyAssetsHandler extends Handler
             $isTooLarge = in_array($_FILES['uploadedFile']['error'] ?? null, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
             return $this->error($isTooLarge ? 'file.size' : 'file.failed');
         }
-        // Check before OJS stores the file, because OJS shortens long names.
+        $path = $_FILES['uploadedFile']['tmp_name'];
         $name = $_FILES['uploadedFile']['name'];
-        $problem = FileChecker::check($_FILES['uploadedFile']['tmp_name'], $name);
+        if (FileChecker::extension($name) === 'zip') {
+            return $this->uploadZip($path, $galleyFile, $request);
+        }
+
+        // Check before OJS stores the file, because OJS shortens long names.
+        $problem = FileChecker::check($path, $name);
         if ($problem) {
             return $this->error("file.{$problem}");
         }
-
-        $attachedFiles = $this->getAttachedFiles($galleyFile, $name);
-        if (count($attachedFiles) > 1) {
-            return $this->error('file.ambiguous');
+        $target = $this->findTarget($name, $this->getAttachedFiles($galleyFile, $name), $request);
+        if (isset($target['error'])) {
+            return $this->error($target['error']);
         }
-        if (!$attachedFiles && !$this->getGenre($name, $request)) {
-            return $this->error('file.genre');
-        }
-
         $temporaryFile = $manager->handleUpload('uploadedFile', $request->getUser()->getId());
         if (!$temporaryFile) {
             return $this->error('file.failed');
         }
-        return new JSONMessage(true, [
+        return new JSONMessage(true, ['files' => [[
+            'name' => $name,
             'temporaryFileId' => $temporaryFile->getId(),
-            // The attached file with the same name, if there is one.
-            'replaceFileId' => $attachedFiles ? $attachedFiles[0]->getId() : null,
-        ]);
+            'replaceFileId' => $target['replaceFileId'],
+        ]]]);
+    }
+
+    /**
+     * Check each file in an uploaded ZIP and keep the usable ones as temporary files.
+     */
+    private function uploadZip(string $path, SubmissionFile $galleyFile, Request $request): JSONMessage
+    {
+        $zip = new ZipReader();
+        $problem = $zip->open($path, self::ZIP_MAX_FILES);
+        if ($problem) {
+            return $this->error("zip.{$problem}", ['count' => self::ZIP_MAX_FILES]);
+        }
+
+        // Look at all names and sizes first, so that a ZIP that is too large leaves nothing behind.
+        $maxFileSize = $this->maxFileSize();
+        $unpackedSize = 0;
+        $results = [];
+        $usable = [];
+        foreach ($zip->files() as ['name' => $name, 'paths' => $paths]) {
+            $problem = FileChecker::checkName($name);
+            if ($problem) {
+                $results[] = $this->unusable($name, "file.{$problem}");
+            } elseif (count($paths) > 1) {
+                $results[] = $this->unusable($name, 'file.sameName', ['files' => implode(', ', $paths)]);
+            } elseif ($zip->size($name) > $maxFileSize) {
+                $results[] = $this->unusable($name, 'file.size');
+            } else {
+                $unpackedSize += $zip->size($name);
+                $usable[] = $name;
+            }
+        }
+        if ($unpackedSize > self::ZIP_MAX_UNPACKED_MB * 1024 * 1024) {
+            return $this->error('zip.size', ['size' => self::ZIP_MAX_UNPACKED_MB . ' MB']);
+        }
+
+        $attachedFiles = [];
+        foreach ($this->getAttachedFiles($galleyFile) as $file) {
+            $attachedFiles[$file->getLocalizedData('name')][] = $file;
+        }
+        foreach ($usable as $name) {
+            $target = $this->findTarget($name, $attachedFiles[$name] ?? [], $request);
+            $results[] = isset($target['error'])
+                ? $this->unusable($name, $target['error'])
+                : $this->unpack($zip, $name, $target['replaceFileId'], $request->getUser()->getId());
+        }
+        $zip->close();
+        return new JSONMessage(true, ['files' => $results]);
+    }
+
+    /**
+     * Unpack one file from a ZIP, check it, and keep it as a temporary file.
+     */
+    private function unpack(ZipReader $zip, string $name, ?int $replaceFileId, int $userId): array
+    {
+        // The same steps as TemporaryFileManager::handleUpload(), which only takes uploads.
+        $manager = new TemporaryFileManager();
+        $directory = $manager->getBasePath();
+        if (!$manager->fileExists($directory, 'dir')) {
+            $manager->mkdirtree($directory);
+        }
+        $path = tempnam($directory, 'zip');
+        if (!$path) {
+            return $this->unusable($name, 'file.failed');
+        }
+        $problem = $zip->extract($name, $path) ? FileChecker::check($path, $name) : FileChecker::PROBLEM_CONTENT;
+        if ($problem) {
+            unlink($path);
+            return $this->unusable($name, "file.{$problem}");
+        }
+
+        /** @var TemporaryFileDAO $temporaryFileDao */
+        $temporaryFileDao = DAORegistry::getDAO('TemporaryFileDAO');
+        $temporaryFile = $temporaryFileDao->newDataObject();
+        $temporaryFile->setUserId($userId);
+        $temporaryFile->setServerFileName(basename($path));
+        $temporaryFile->setFileType(FileChecker::mimeType($name));
+        $temporaryFile->setFileSize(filesize($path));
+        $temporaryFile->setOriginalFileName($name);
+        $temporaryFile->setDateUploaded(Core::getCurrentDate());
+        return [
+            'name' => $name,
+            'temporaryFileId' => $temporaryFileDao->insertObject($temporaryFile),
+            'replaceFileId' => $replaceFileId,
+        ];
+    }
+
+    /**
+     * Find out what happens if a file with this name is attached.
+     *
+     * @param SubmissionFile[] $attachedFiles The attached files with the same name
+     *
+     * @return array Either 'error', or 'replaceFileId' with the ID of the attached file or null
+     */
+    private function findTarget(string $name, array $attachedFiles, Request $request): array
+    {
+        if (count($attachedFiles) > 1) {
+            return ['error' => 'file.ambiguous'];
+        }
+        if (!$attachedFiles && !$this->getGenre($name, $request)) {
+            return ['error' => 'file.genre'];
+        }
+        return ['replaceFileId' => $attachedFiles ? $attachedFiles[0]->getId() : null];
+    }
+
+    /**
+     * The answer for one file in a ZIP that can't be used.
+     */
+    private function unusable(string $name, string $error, array $params = []): array
+    {
+        // JSON can't contain text that isn't UTF-8.
+        return array_map(
+            fn (string $text) => mb_convert_encoding($text, 'UTF-8', 'UTF-8'),
+            ['name' => $name, 'reason' => $this->errorText($error, $params)]
+        );
     }
 
     /**
@@ -310,9 +432,14 @@ class GalleyAssetsHandler extends Handler
         return $limits ? min($limits) : PHP_INT_MAX;
     }
 
-    private function error(string $key): JSONMessage
+    private function error(string $key, array $params = []): JSONMessage
     {
-        return new JSONMessage(false, __("plugins.generic.bulkGalleyAssets.error.{$key}"));
+        return new JSONMessage(false, $this->errorText($key, $params));
+    }
+
+    private function errorText(string $key, array $params = []): string
+    {
+        return __("plugins.generic.bulkGalleyAssets.error.{$key}", $params);
     }
 
     private function read(SubmissionFile $file): string

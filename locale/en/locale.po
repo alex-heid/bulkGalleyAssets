@@ -18,13 +18,13 @@ msgid "plugins.generic.bulkGalleyAssets.publishedWarning"
 msgstr "This article is published. Changes to its files are visible to readers immediately."
 
 msgid "plugins.generic.bulkGalleyAssets.drop"
-msgstr "Drop images and stylesheets here"
+msgstr "Drop images and stylesheets here, or a ZIP that contains them"
 
 msgid "plugins.generic.bulkGalleyAssets.choose"
 msgstr "Choose files"
 
 msgid "plugins.generic.bulkGalleyAssets.limits"
-msgstr "PNG, JPEG, GIF, WebP, SVG and CSS. Up to {$size} per file."
+msgstr "PNG, JPEG, GIF, WebP, SVG, CSS and ZIP. Up to {$size} per file."
 
 msgid "plugins.generic.bulkGalleyAssets.checking"
 msgstr "Checking file {$current} of {$total}…"
@@ -102,7 +102,10 @@ msgid "plugins.generic.bulkGalleyAssets.error.file.name"
 msgstr "The file name is too long or contains characters that OJS cannot use."
 
 msgid "plugins.generic.bulkGalleyAssets.error.file.type"
-msgstr "Only PNG, JPEG, GIF, WebP, SVG and CSS files can be added, not folders or other types."
+msgstr "Only PNG, JPEG, GIF, WebP, SVG and CSS files can be added."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.notAccepted"
+msgstr "Only PNG, JPEG, GIF, WebP, SVG, CSS and ZIP files can be added. To add a whole folder, pack it in a ZIP."
 
 msgid "plugins.generic.bulkGalleyAssets.error.file.empty"
 msgstr "The file is empty."
@@ -130,3 +133,24 @@ msgstr "The attached files changed in the meantime. Add this file again to see t
 
 msgid "plugins.generic.bulkGalleyAssets.error.file.failed"
 msgstr "The file could not be uploaded. Please try again."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.sameName"
+msgstr "The ZIP has several files with this name, and OJS ignores folders. Keep only one of them: {$files}"
+
+msgid "plugins.generic.bulkGalleyAssets.error.zip.unavailable"
+msgstr "This server cannot open ZIP files, because the PHP extension \"zip\" is missing. Add the files without a ZIP."
+
+msgid "plugins.generic.bulkGalleyAssets.error.zip.content"
+msgstr "This is not a ZIP file, or it is damaged."
+
+msgid "plugins.generic.bulkGalleyAssets.error.zip.encrypted"
+msgstr "The ZIP is protected with a password. Create it again without one."
+
+msgid "plugins.generic.bulkGalleyAssets.error.zip.count"
+msgstr "The ZIP contains more than {$count} files. Split it into smaller ones."
+
+msgid "plugins.generic.bulkGalleyAssets.error.zip.empty"
+msgstr "The ZIP contains no files."
+
+msgid "plugins.generic.bulkGalleyAssets.error.zip.size"
+msgstr "The files in the ZIP need more than {$size} when unpacked. Split it into smaller ones."
