@@ -19,6 +19,7 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 - `docker compose -f docker/compose.yaml down -v` deletes it. Also remove `docker/.env` to change the version.
 - `docker compose -f docker/compose.yaml logs ojs` shows PHP errors.
 - The repository is mounted read-only as `plugins/generic/bulkGalleyAssets`, so edits are live. The folder name must stay `bulkGalleyAssets`: OJS derives the class `APP\plugins\generic\bulkGalleyAssets\BulkGalleyAssetsPlugin` from it.
+- OJS lists a plugin that is only on disk and lets you tick it, but loads it only if it has a row in the `versions` table. `setup.sh` adds the row with `lib/pkp/tools/installPluginVersion.php`.
 - Submission 1 is a draft, submission 2 is published. The sample galleys reference `missing-figure.png` on purpose.
 
 ## How OJS 3.5.0-6 handles dependent files
@@ -48,6 +49,9 @@ Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is f
 
 **Editor screen**
 - The galley list is a Vue component with the Pinia store `galleyManager`. Add a menu item with `pkp.registry.storeExtend('galleyManager', …)` and `store.extender.extendFn('getItemActions', …)` (tested).
+- A menu item's `name` is the store function OJS calls when it is chosen, so add that function to the store (tested). See `js/galleyMenu.js`.
+- Texts used in JavaScript must be listed in `registry/uiLocaleKeysBackend.json` (tested). There is no build step.
+- Authors get no galley menu in 3.5 (tested).
 - Shared code is in `pkp.modules` (`useModal`, `useFetch`, `useLocalize`, …). Guide: `lib/ui-library/src/docs/guide/Plugins/Plugins.mdx`.
 
 ## OJS 3.3
