@@ -15,7 +15,7 @@ One plugin package for the OJS versions you run: 3.5.0-6 and 3.3.0-10, -11, -13,
 
 ## Rules
 
-- **Who:** anyone OJS already allows to change that galley's files. The server checks this on every request. Published articles can be changed if OJS allows it, after a warning.
+- **Who:** anyone OJS already allows to change that galley's files. The server checks this on every request. Published articles can be changed if OJS allows it, after a warning. OJS 3.5 allows it. OJS 3.3 doesn't: unpublish the article or create a new version first.
 - **File types:** PNG, JPEG, GIF, WebP, SVG and CSS. The content must match the file extension. SVG files containing scripts are refused.
 - **ZIP files:** folders are flattened, because OJS matches on file name. Two files with the same name in different folders are reported, not guessed. The plugin limits the number of files and the unpacked size, and ignores system files such as `__MACOSX`.
 - **Replacing:** keeps the file's place in OJS and its earlier revision. In OJS 3.3.0-10, -11, -13 and -22, all versions of an article share their galley files, so a change also shows in older published versions. The plugin warns about this.

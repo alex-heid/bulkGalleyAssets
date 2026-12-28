@@ -1,5 +1,6 @@
 # Local settings and generated passwords for the Docker test install
 /docker/.env
+/docker/.env.*
 
 # Dependencies and OS files
 /node_modules/

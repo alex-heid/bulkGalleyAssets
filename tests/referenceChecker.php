@@ -67,5 +67,20 @@ expect('Windows-1252 text', html("<img src=\"a\xF1o.png\">"), ['año.png'], ['ch
 expect('large embedded image', html('<img src="data:image/png;base64,' . str_repeat('A', 8000000) . '"><img src="a.png">'), ['a.png']);
 expect('JATS links to web pages', xml('<ext-link xlink:href="www.x.org/a.pdf"/><self-uri xlink:href="article.pdf"/><media xlink:href="m.mp4"/><inline-graphic xlink:href="i"/><![CDATA[<graphic xlink:href="c.png"/>]]>'), ['i', 'm.mp4']);
 
+// OJS 3.3.0-10 doesn't replace url(name) at all. References in attributes are not affected.
+$styled = '<style>a { background: url(a.png) } b { background: url("b.png") }</style><img src="c.png">';
+expect(
+    'url() in OJS 3.3.0-10',
+    (new ReferenceChecker($styled, true, false))->check(['a.png', 'b.png', 'c.png']),
+    [],
+    ['cssUrlVersion' => ['a.png', 'b.png']]
+);
+expect(
+    'url() in newer releases',
+    (new ReferenceChecker($styled, true, true))->check(['a.png', 'b.png', 'c.png']),
+    [],
+    ['cssUrl' => ['b.png']]
+);
+
 echo $failures ? "\n{$failures} failed\n" : "\nAll passed\n";
 exit($failures ? 1 : 0);

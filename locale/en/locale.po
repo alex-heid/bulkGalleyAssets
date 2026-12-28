@@ -17,6 +17,9 @@ msgstr "Add images and styles"
 msgid "plugins.generic.bulkGalleyAssets.publishedWarning"
 msgstr "This article is published. Changes to its files are visible to readers immediately."
 
+msgid "plugins.generic.bulkGalleyAssets.sharedWarning"
+msgstr "A published version of this article uses the same galley files. Changes also appear there, and are visible to readers immediately."
+
 msgid "plugins.generic.bulkGalleyAssets.drop"
 msgstr "Drop images and stylesheets here, or a ZIP that contains them"
 
@@ -83,6 +86,9 @@ msgstr "The galley refers to these files in single quotes or without quotes. OJS
 msgid "plugins.generic.bulkGalleyAssets.problem.cssUrl"
 msgstr "OJS only connects these style references if they are written as url(name.png), without quotes, spaces or a folder."
 
+msgid "plugins.generic.bulkGalleyAssets.problem.cssUrlVersion"
+msgstr "The galley uses these files in its styles, such as url(name.png). OJS 3.3.0-10 does not connect them, so they will not load. Newer releases do."
+
 msgid "plugins.generic.bulkGalleyAssets.problem.place"
 msgstr "The galley refers to these files in a place that OJS does not connect, such as srcset, poster or @import."
 
@@ -94,6 +100,9 @@ msgstr "These files are used inside an attached stylesheet. OJS does not connect
 
 msgid "plugins.generic.bulkGalleyAssets.error.notSupported"
 msgstr "Only HTML and XML galleys can have images and styles."
+
+msgid "plugins.generic.bulkGalleyAssets.error.published"
+msgstr "This version of the article is published, so OJS does not allow changes to its galleys. Unpublish it or create a new version first."
 
 msgid "plugins.generic.bulkGalleyAssets.error.failed"
 msgstr "The galley could not be checked. Please try again."

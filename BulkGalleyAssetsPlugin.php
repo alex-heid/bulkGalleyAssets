@@ -5,7 +5,9 @@
  *
  * @class BulkGalleyAssetsPlugin
  *
- * @brief Attach many images and stylesheets at once to an HTML or XML galley.
+ * @brief Attach many images and stylesheets at once to an HTML or XML galley (OJS 3.5).
+ *
+ * OJS 3.3 starts with index.php instead.
  */
 
 namespace APP\plugins\generic\bulkGalleyAssets;
@@ -29,7 +31,7 @@ class BulkGalleyAssetsPlugin extends GenericPlugin
             return false;
         }
         if ($this->getEnabled($mainContextId)) {
-            Hook::add('TemplateManager::display', $this->addEditorScript(...));
+            Hook::add('TemplateManager::display', $this->addEditorScripts(...));
             Hook::add('LoadComponentHandler', $this->loadHandler(...));
         }
         return true;
@@ -52,23 +54,26 @@ class BulkGalleyAssetsPlugin extends GenericPlugin
     }
 
     /**
-     * Load the script that adds the menu item. It only runs on editorial pages.
+     * Load the scripts that add the menu item and its window. They only run on editorial pages.
      */
-    public function addEditorScript(string $hookName, array $args): bool
+    public function addEditorScripts(string $hookName, array $args): bool
     {
         /** @var TemplateManager $templateManager */
         $templateManager = $args[0];
-        $script = $this->getPluginPath() . '/js/galleyMenu.js';
-        $templateManager->addJavaScript(
-            'bulkGalleyAssets',
-            // The file time makes browsers load the new script after an update.
-            Application::get()->getRequest()->getBaseUrl() . "/{$script}?v=" . filemtime($script),
-            [
-                // After OJS's own script, which defines pkp.registry.
-                'priority' => TemplateManager::STYLE_SEQUENCE_LAST,
-                'contexts' => 'backend',
-            ]
-        );
+        $baseUrl = Application::get()->getRequest()->getBaseUrl();
+        foreach (['assetsWindow', 'galleyMenu'] as $name) {
+            $script = $this->getPluginPath() . "/js/{$name}.js";
+            $templateManager->addJavaScript(
+                "bulkGalleyAssets-{$name}",
+                // The file time makes browsers load the new script after an update.
+                "{$baseUrl}/{$script}?v=" . filemtime($script),
+                [
+                    // After OJS's own script, which defines pkp.registry.
+                    'priority' => TemplateManager::STYLE_SEQUENCE_LAST,
+                    'contexts' => 'backend',
+                ]
+            );
+        }
         return Hook::CONTINUE;
     }
 

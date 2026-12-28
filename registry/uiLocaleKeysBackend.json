@@ -22,7 +22,6 @@
 	"plugins.generic.bulkGalleyAssets.newFiles",
 	"plugins.generic.bulkGalleyAssets.noneMissing",
 	"plugins.generic.bulkGalleyAssets.problems",
-	"plugins.generic.bulkGalleyAssets.publishedWarning",
 	"plugins.generic.bulkGalleyAssets.replace",
 	"plugins.generic.bulkGalleyAssets.skip",
 	"plugins.generic.bulkGalleyAssets.unusableFiles"
