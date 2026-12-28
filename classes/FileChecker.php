@@ -67,12 +67,11 @@ class FileChecker
     }
 
     /**
-     * @param string $path Where the file is
-     * @param string $name The name the user gave it
+     * Check only the name, for example before a file is unpacked.
      *
-     * @return ?string One of the PROBLEM_ constants, or null if the file can be used
+     * @return ?string One of the PROBLEM_ constants, or null if the name can be used
      */
-    public static function check(string $path, string $name): ?string
+    public static function checkName(string $name): ?string
     {
         if (
             !mb_check_encoding($name, 'UTF-8')
@@ -81,10 +80,22 @@ class FileChecker
         ) {
             return self::PROBLEM_NAME;
         }
-        $extension = self::extension($name);
-        if (!isset(self::MIME_TYPES[$extension])) {
-            return self::PROBLEM_TYPE;
+        return isset(self::MIME_TYPES[self::extension($name)]) ? null : self::PROBLEM_TYPE;
+    }
+
+    /**
+     * @param string $path Where the file is
+     * @param string $name The name the user gave it
+     *
+     * @return ?string One of the PROBLEM_ constants, or null if the file can be used
+     */
+    public static function check(string $path, string $name): ?string
+    {
+        $problem = self::checkName($name);
+        if ($problem) {
+            return $problem;
         }
+        $extension = self::extension($name);
         if (!filesize($path)) {
             return self::PROBLEM_EMPTY;
         }

@@ -132,44 +132,60 @@
 						current: index + 1,
 						total: files.length,
 					});
-					const item = await this.checkFile(file);
+					const items = await this.checkFile(file);
 					if (this.isClosed) {
 						return;
 					}
-					this.items.push({id: `${Date.now()}-${index}`, name: file.name, ...item});
+					this.items.push(
+						...items.map((item, position) => ({
+							id: `${Date.now()}-${index}-${position}`,
+							...item,
+						})),
+					);
 				}
 				this.status = '';
 				this.isBusy = false;
 			},
 
-			/** The server decides. The checks here only avoid useless uploads. */
+			/**
+			 * Returns one item, or one for each file in a ZIP. The server decides what can be
+			 * used. The checks before the upload only avoid useless requests.
+			 */
 			async checkFile(file) {
-				const unusable = (reason) => ({group: 'unusable', reason});
+				const unusable = (name, reason) => ({name, group: 'unusable', reason});
+				const isListed = (name) =>
+					this.items.some((item) => item.name === name && item.group !== 'unusable');
 				const extension = file.name.split('.').pop().toLowerCase();
 				if (!this.state.extensions.includes(extension)) {
-					return unusable(this.text('error.file.type'));
+					return [unusable(file.name, this.text('error.file.notAccepted'))];
 				}
 				if (file.size > this.state.maxFileSize) {
-					return unusable(this.text('error.file.size'));
+					return [unusable(file.name, this.text('error.file.size'))];
 				}
-				if (
-					this.items.some(
-						({name, group}) => name === file.name && group !== 'unusable',
-					)
-				) {
-					return unusable(this.text('error.file.duplicate'));
+				if (isListed(file.name)) {
+					return [unusable(file.name, this.text('error.file.duplicate'))];
 				}
 				const {status, content} = await this.send('uploadFile', {
 					uploadedFile: file,
 				});
 				if (!status) {
-					return unusable(content);
+					return [unusable(file.name, content)];
 				}
-				return {
-					...content,
-					group: content.replaceFileId ? 'existing' : 'new',
-					choice: 'skip',
-				};
+				return content.files.map(({name, reason, temporaryFileId, replaceFileId}) => {
+					if (reason) {
+						return unusable(name, reason);
+					}
+					if (isListed(name)) {
+						return unusable(name, this.text('error.file.duplicate'));
+					}
+					return {
+						name,
+						temporaryFileId,
+						replaceFileId,
+						group: replaceFileId ? 'existing' : 'new',
+						choice: 'skip',
+					};
+				});
 			},
 
 			/** Attach the new files and the ones to replace. Skipped files leave the list. */

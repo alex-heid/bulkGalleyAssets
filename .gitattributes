@@ -1,3 +1,4 @@
 # Windows checkouts must keep Linux line endings, or the setup script won't run.
 * text=auto eol=lf
 *.png binary
+*.zip binary
