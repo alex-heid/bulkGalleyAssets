@@ -1,0 +1,18 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.bulkGalleyAssets.displayName"
+msgstr "Bulk Galley Assets"
+
+msgid "plugins.generic.bulkGalleyAssets.description"
+msgstr "Attach many images and stylesheets at once to an HTML or XML galley."
+
+msgid "plugins.generic.bulkGalleyAssets.menuItem"
+msgstr "Add images and styles"
+
+msgid "plugins.generic.bulkGalleyAssets.notReady"
+msgstr "Adding files is not available yet. It comes in a later version of this plugin."

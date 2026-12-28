@@ -77,6 +77,10 @@ fi
 
 ojs -e OJS_TEST_PASSWORD="$OJS_TEST_PASSWORD" ojs php /opt/seed/seed.php
 
+# OJS only loads plugins that are listed in its database. An install that was made
+# before the plugin existed doesn't list it yet.
+ojs ojs php lib/pkp/tools/installPluginVersion.php plugins/generic/bulkGalleyAssets/version.xml
+
 cat <<EOF
 
 OJS is running at ${base_url}/testjournal

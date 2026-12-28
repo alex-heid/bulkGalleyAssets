@@ -2,7 +2,7 @@
 
 A plugin for Open Journal Systems (OJS) that attaches many images and stylesheets to an HTML or XML galley at once.
 
-**Status: planning. There is no plugin code yet.** See [the plan for version 1](docs/plan.md).
+**Status: in development.** On OJS 3.5 the plugin can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. It can't add files yet. See [the plan for version 1](docs/plan.md).
 
 ## Local test install
 
@@ -25,6 +25,8 @@ docker/setup.sh
 This starts OJS at <http://localhost:8080/testjournal> with a sample journal, a draft article and a published article. Each article has an HTML and an XML galley without images. Sample images and stylesheets to upload are in `docker/seed/fixtures/assets/`.
 
 Sign in as `admin`, `editor` or `author`. The password is `OJS_TEST_PASSWORD` in `docker/.env`, which the script creates on first run. To see it, run `grep OJS_TEST_PASSWORD docker/.env`.
+
+To turn the plugin on, sign in as `admin`, open Settings > Website > Plugins, and tick **Bulk Galley Assets** under Generic Plugins. If it is listed but does nothing, run `docker/setup.sh` again: it registers the plugin in an install that is older than the plugin.
 
 To use another OJS 3.5 release or port, delete the install and start again:
 
