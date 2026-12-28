@@ -2,7 +2,7 @@
 
 A plugin for Open Journal Systems (OJS) that attaches many images and stylesheets to an HTML or XML galley at once.
 
-**Status: in development.** On OJS 3.5 the plugin can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. It lists the files that the galley refers to but that are not attached, and warns about files that may not show. It can't add files yet. See [the plan for version 1](docs/plan.md).
+**Status: in development.** On OJS 3.5 the plugin can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. There you can add several images and stylesheets at once, choose what happens to files that already exist, and see which files the galley refers to are still missing. ZIP files and OJS 3.3 are not supported yet. See [the plan for version 1](docs/plan.md).
 
 ## Local test install
 

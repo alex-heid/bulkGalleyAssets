@@ -20,7 +20,7 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 - `docker compose -f docker/compose.yaml logs ojs` shows PHP errors.
 - The repository is mounted read-only as `plugins/generic/bulkGalleyAssets`, so edits are live. The folder name must stay `bulkGalleyAssets`: OJS derives the class `APP\plugins\generic\bulkGalleyAssets\BulkGalleyAssetsPlugin` from it.
 - OJS lists a plugin that is only on disk and lets you tick it, but loads it only if it has a row in the `versions` table. `setup.sh` adds the row with `lib/pkp/tools/installPluginVersion.php`.
-- `docker run --rm -v "$PWD":/p:ro php:7.3-cli php /p/tests/referenceChecker.php` tests the search for missing files on PHP 7.3, without OJS.
+- `docker run --rm -v "$PWD":/p:ro php:7.3-cli php /p/tests/referenceChecker.php` tests the search for missing files on PHP 7.3, without OJS. `tests/fileChecker.php` tests the file checks in the same way.
 - Submission 1 is a draft, submission 2 is published. The sample galleys reference `missing-figure.png` on purpose.
 
 ## How OJS 3.5.0-6 handles dependent files
@@ -38,7 +38,11 @@ Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is f
 - `POST submissions/{id}/files` refuses dependent files, even for editors (tested: 401). Use a component handler, loaded through the hook `LoadComponentHandler`, because that also exists in 3.3. The API hooks differ: 3.5 has `APIHandler::endpoints::plugin`, 3.3 has `APIHandler::endpoints`.
 - Guard it like `FileUploadWizardHandler::authorize()` does for dependent files: `SubmissionFileAccessPolicy` with `SUBMISSION_FILE_ACCESS_MODIFY` on the galley file. The policy reads `stageId` from the request. Component handlers must call `$request->checkCSRF()` themselves.
 - `POST temporaryFiles` accepts one file per request and needs the CSRF token (tested).
-- **OJS does not check file types here.** The upload wizard accepted a file named `shell.php` as an image (tested). The plugin must check them itself.
+- **OJS does not check file types here.** The upload wizard accepted a file named `shell.php` as an image (tested). The plugin must check them itself. `classes/FileChecker.php` does, both on upload and before attaching, because other parts of OJS also create temporary files.
+- Replacing a dependent file needs permission for that file too, as in the upload wizard. An author can't replace a file that an editor uploaded (tested).
+- By default, authors can't change even a galley file they uploaded. They need permission to edit the publication (`can_change_metadata` in `stage_assignments`), and lose access once it is published (tested).
+- OJS shortens the names of temporary files to 127 characters, so longer names are refused.
+- OJS guesses the MIME type of a stored file from its content. The handler sets the type that belongs to the extension.
 - OJS lets editors change the files of a published galley through the upload wizard (tested).
 - The official Docker image allows 2 MB per file, 8 MB per request and 20 files per request (tested).
 
@@ -55,6 +59,7 @@ Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is f
 - A menu item's `name` is the store function OJS calls when it is chosen, so add that function to the store (tested). See `js/galleyMenu.js`.
 - Texts used in JavaScript must be listed in `registry/uiLocaleKeysBackend.json` (tested). There is no build step.
 - `openDialog({bodyComponent, bodyProps})` accepts a plain object with a `template` string, because OJS ships Vue's template compiler (tested).
+- OJS shows one dialog at a time: the error dialog of `useFetch` would replace the plugin's window. Requests from inside the window use `fetch` (from reading the source).
 - `useLegacyGridUrl` from `pkp.modules` builds the address of a component handler, also a plugin's (tested). A refused request returns status 200 with `status: false`.
 - Authors get no galley menu in 3.5 (tested).
 - Shared code is in `pkp.modules` (`useModal`, `useFetch`, `useLocalize`, …). Guide: `lib/ui-library/src/docs/guide/Plugins/Plugins.mdx`.

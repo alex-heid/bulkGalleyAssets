@@ -14,8 +14,50 @@ msgstr "Attach many images and stylesheets at once to an HTML or XML galley."
 msgid "plugins.generic.bulkGalleyAssets.menuItem"
 msgstr "Add images and styles"
 
-msgid "plugins.generic.bulkGalleyAssets.notReady"
-msgstr "Adding files is not available yet. It comes in a later version of this plugin."
+msgid "plugins.generic.bulkGalleyAssets.publishedWarning"
+msgstr "This article is published. Changes to its files are visible to readers immediately."
+
+msgid "plugins.generic.bulkGalleyAssets.drop"
+msgstr "Drop images and stylesheets here"
+
+msgid "plugins.generic.bulkGalleyAssets.choose"
+msgstr "Choose files"
+
+msgid "plugins.generic.bulkGalleyAssets.limits"
+msgstr "PNG, JPEG, GIF, WebP, SVG and CSS. Up to {$size} per file."
+
+msgid "plugins.generic.bulkGalleyAssets.checking"
+msgstr "Checking file {$current} of {$total}…"
+
+msgid "plugins.generic.bulkGalleyAssets.attaching"
+msgstr "Attaching file {$current} of {$total}…"
+
+msgid "plugins.generic.bulkGalleyAssets.newFiles"
+msgstr "New files ({$count})"
+
+msgid "plugins.generic.bulkGalleyAssets.existingFiles"
+msgstr "Already attached ({$count})"
+
+msgid "plugins.generic.bulkGalleyAssets.existingFilesHelp"
+msgstr "The galley already has a file with the same name. Choose what to do with each one."
+
+msgid "plugins.generic.bulkGalleyAssets.choiceFor"
+msgstr "What to do with {$name}"
+
+msgid "plugins.generic.bulkGalleyAssets.skip"
+msgstr "Skip"
+
+msgid "plugins.generic.bulkGalleyAssets.replace"
+msgstr "Replace"
+
+msgid "plugins.generic.bulkGalleyAssets.unusableFiles"
+msgstr "Files that can't be used ({$count})"
+
+msgid "plugins.generic.bulkGalleyAssets.attach"
+msgstr "Attach files ({$count})"
+
+msgid "plugins.generic.bulkGalleyAssets.done"
+msgstr "Added: {$added}. Replaced: {$replaced}."
 
 msgid "plugins.generic.bulkGalleyAssets.attachedCount"
 msgstr "Files attached to the galley \"{$galley}\": {$count}"
@@ -55,3 +97,36 @@ msgstr "Only HTML and XML galleys can have images and styles."
 
 msgid "plugins.generic.bulkGalleyAssets.error.failed"
 msgstr "The galley could not be checked. Please try again."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.name"
+msgstr "The file name is too long or contains characters that OJS cannot use."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.type"
+msgstr "Only PNG, JPEG, GIF, WebP, SVG and CSS files can be added, not folders or other types."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.empty"
+msgstr "The file is empty."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.content"
+msgstr "The content does not match the file extension, or the file is damaged."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.script"
+msgstr "This SVG contains scripts or other active content."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.size"
+msgstr "The file is larger than this server allows."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.duplicate"
+msgstr "Another file with this name is already in the list."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.ambiguous"
+msgstr "The galley has several attached files with this name. Delete the extra ones in OJS first."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.genre"
+msgstr "This journal has no enabled component for this type of file. A journal manager can enable \"Image\" and \"HTML Stylesheet\" in Settings > Workflow > Submission > Components."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.changed"
+msgstr "The attached files changed in the meantime. Add this file again to see the current state."
+
+msgid "plugins.generic.bulkGalleyAssets.error.file.failed"
+msgstr "The file could not be uploaded. Please try again."
