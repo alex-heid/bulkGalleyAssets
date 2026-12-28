@@ -1,0 +1,7 @@
+# Local settings and generated passwords for the Docker test install
+/docker/.env
+
+# Dependencies and OS files
+/node_modules/
+/vendor/
+.DS_Store

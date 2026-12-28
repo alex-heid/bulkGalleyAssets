@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Sample article</title>
+	<link rel="stylesheet" href="article.css">
+	<style>.banner { background-image: url(banner.png); }</style>
+</head>
+<body>
+	<!-- Invented text for testing. missing-figure.png is left out of assets/ on purpose. -->
+	<h1 class="banner">Sample article</h1>
+	<p>See <a href="https://example.org/">an external link</a> and <a href="#fig2">Figure 2</a>.</p>
+	<figure><img src="figure-1.png" alt="Red square"><figcaption>Figure 1</figcaption></figure>
+	<figure id="fig2"><img src="images/figure-2.png" alt="Blue square"><figcaption>Figure 2</figcaption></figure>
+	<figure><img src='single-quoted.png' alt="Green square"><figcaption>Figure 3</figcaption></figure>
+	<figure><img src="missing-figure.png" alt="Not supplied"><figcaption>Figure 4</figcaption></figure>
+</body>
+</html>

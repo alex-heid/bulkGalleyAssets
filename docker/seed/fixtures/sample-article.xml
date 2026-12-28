@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article" xml:lang="en">
+	<!-- Invented text for testing. missing-figure.png is left out of assets/ on purpose. -->
+	<front>
+		<article-meta>
+			<title-group><article-title>Sample article</article-title></title-group>
+		</article-meta>
+	</front>
+	<body>
+		<sec>
+			<title>Results</title>
+			<p>See the figures.</p>
+			<fig id="f1"><label>Figure 1</label><graphic xlink:href="figure-1.png"/></fig>
+			<fig id="f2"><label>Figure 2</label><graphic xlink:href="images/figure-2.png"/></fig>
+			<fig id="f3"><label>Figure 3</label><graphic xlink:href="missing-figure.png"/></fig>
+		</sec>
+	</body>
+</article>
