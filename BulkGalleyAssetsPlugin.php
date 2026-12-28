@@ -11,6 +11,7 @@
 namespace APP\plugins\generic\bulkGalleyAssets;
 
 use APP\core\Application;
+use APP\plugins\generic\bulkGalleyAssets\controllers\GalleyAssetsHandler;
 use APP\template\TemplateManager;
 use PKP\plugins\GenericPlugin;
 use PKP\plugins\Hook;
@@ -29,6 +30,7 @@ class BulkGalleyAssetsPlugin extends GenericPlugin
         }
         if ($this->getEnabled($mainContextId)) {
             Hook::add('TemplateManager::display', $this->addEditorScript(...));
+            Hook::add('LoadComponentHandler', $this->loadHandler(...));
         }
         return true;
     }
@@ -68,5 +70,17 @@ class BulkGalleyAssetsPlugin extends GenericPlugin
             ]
         );
         return Hook::CONTINUE;
+    }
+
+    /**
+     * Let OJS find the handler that answers the script's requests.
+     */
+    public function loadHandler(string $hookName, array $args): bool
+    {
+        if ($args[0] !== 'plugins.generic.bulkGalleyAssets.controllers.GalleyAssetsHandler') {
+            return Hook::CONTINUE;
+        }
+        $args[2] = new GalleyAssetsHandler();
+        return Hook::ABORT;
     }
 }

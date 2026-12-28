@@ -20,6 +20,7 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 - `docker compose -f docker/compose.yaml logs ojs` shows PHP errors.
 - The repository is mounted read-only as `plugins/generic/bulkGalleyAssets`, so edits are live. The folder name must stay `bulkGalleyAssets`: OJS derives the class `APP\plugins\generic\bulkGalleyAssets\BulkGalleyAssetsPlugin` from it.
 - OJS lists a plugin that is only on disk and lets you tick it, but loads it only if it has a row in the `versions` table. `setup.sh` adds the row with `lib/pkp/tools/installPluginVersion.php`.
+- `docker run --rm -v "$PWD":/p:ro php:7.3-cli php /p/tests/referenceChecker.php` tests the search for missing files on PHP 7.3, without OJS.
 - Submission 1 is a draft, submission 2 is published. The sample galleys reference `missing-figure.png` on purpose.
 
 ## How OJS 3.5.0-6 handles dependent files
@@ -45,12 +46,16 @@ Paths are in `pkp/ojs`. "Tested" means seen in the Docker install; the rest is f
 - `HtmlArticleGalleyPlugin` and `LensGalleyPlugin` replace references with download URLs when the galley is viewed. They match on the end of the reference, so `images/figure-2.png` finds a file named `figure-2.png` (tested).
 - They match only double-quoted `src`, `href` and `data` attributes. HTML galleys also support unquoted `url(name)`. Single quotes are not replaced (tested). Neither is `srcset`.
 - `e-1.png` also matches a reference to `figure-1.png` and can take its place (tested).
+- The reference must end with the URL-encoded file name, in the same case. `figure 1.png`, `año.png` and `a.css?v=2` are not replaced; `figure%201.png` is (tested, except `?v=2`). `url(name)` must match in full, so `url(images/name)` is not replaced (tested).
+- `classes/ReferenceChecker.php` follows these rules. Change both together.
 - References inside an attached `.css` file are not replaced, so its images and `@import`s don't load (tested).
 
 **Editor screen**
 - The galley list is a Vue component with the Pinia store `galleyManager`. Add a menu item with `pkp.registry.storeExtend('galleyManager', …)` and `store.extender.extendFn('getItemActions', …)` (tested).
 - A menu item's `name` is the store function OJS calls when it is chosen, so add that function to the store (tested). See `js/galleyMenu.js`.
 - Texts used in JavaScript must be listed in `registry/uiLocaleKeysBackend.json` (tested). There is no build step.
+- `openDialog({bodyComponent, bodyProps})` accepts a plain object with a `template` string, because OJS ships Vue's template compiler (tested).
+- `useLegacyGridUrl` from `pkp.modules` builds the address of a component handler, also a plugin's (tested). A refused request returns status 200 with `status: false`.
 - Authors get no galley menu in 3.5 (tested).
 - Shared code is in `pkp.modules` (`useModal`, `useFetch`, `useLocalize`, …). Guide: `lib/ui-library/src/docs/guide/Plugins/Plugins.mdx`.
 

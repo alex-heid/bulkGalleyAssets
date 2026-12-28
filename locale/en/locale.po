@@ -16,3 +16,42 @@ msgstr "Add images and styles"
 
 msgid "plugins.generic.bulkGalleyAssets.notReady"
 msgstr "Adding files is not available yet. It comes in a later version of this plugin."
+
+msgid "plugins.generic.bulkGalleyAssets.attachedCount"
+msgstr "Files attached to the galley \"{$galley}\": {$count}"
+
+msgid "plugins.generic.bulkGalleyAssets.missing"
+msgstr "Missing files ({$count})"
+
+msgid "plugins.generic.bulkGalleyAssets.noneMissing"
+msgstr "No files are missing."
+
+msgid "plugins.generic.bulkGalleyAssets.problems"
+msgstr "Files that may not show"
+
+msgid "plugins.generic.bulkGalleyAssets.problem.case"
+msgstr "The attached file (left) and the name in the galley (right) differ in capital letters. OJS treats them as different files."
+
+msgid "plugins.generic.bulkGalleyAssets.problem.characters"
+msgstr "The galley refers to these files with spaces, special characters or an addition such as ?v=2. OJS does not connect them. Use only letters, digits, hyphens and underscores in the file name and in the galley."
+
+msgid "plugins.generic.bulkGalleyAssets.problem.quotes"
+msgstr "The galley refers to these files in single quotes or without quotes. OJS only connects references in double quotes, such as src=\"figure-1.png\"."
+
+msgid "plugins.generic.bulkGalleyAssets.problem.cssUrl"
+msgstr "OJS only connects these style references if they are written as url(name.png), without quotes, spaces or a folder."
+
+msgid "plugins.generic.bulkGalleyAssets.problem.place"
+msgstr "The galley refers to these files in a place that OJS does not connect, such as srcset, poster or @import."
+
+msgid "plugins.generic.bulkGalleyAssets.problem.similarName"
+msgstr "OJS can show the attached file (left) in place of the file the galley refers to (right), because the names end the same way. Rename the attached file and its reference."
+
+msgid "plugins.generic.bulkGalleyAssets.problem.insideCss"
+msgstr "These files are used inside an attached stylesheet. OJS does not connect references in stylesheets, so they will not load."
+
+msgid "plugins.generic.bulkGalleyAssets.error.notSupported"
+msgstr "Only HTML and XML galleys can have images and styles."
+
+msgid "plugins.generic.bulkGalleyAssets.error.failed"
+msgstr "The galley could not be checked. Please try again."

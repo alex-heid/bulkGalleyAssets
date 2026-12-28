@@ -1,5 +1,10 @@
 [
 	"common.ok",
+	"plugins.generic.bulkGalleyAssets.attachedCount",
+	"plugins.generic.bulkGalleyAssets.error.failed",
 	"plugins.generic.bulkGalleyAssets.menuItem",
-	"plugins.generic.bulkGalleyAssets.notReady"
+	"plugins.generic.bulkGalleyAssets.missing",
+	"plugins.generic.bulkGalleyAssets.noneMissing",
+	"plugins.generic.bulkGalleyAssets.notReady",
+	"plugins.generic.bulkGalleyAssets.problems"
 ]
