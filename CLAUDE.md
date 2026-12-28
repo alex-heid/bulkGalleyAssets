@@ -16,7 +16,8 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 ## Test install
 
 - `docker/setup.sh` starts, installs and seeds OJS 3.5.0-6 on port 8080. It is safe to run again. Users: `admin`, `editor` (section editor), `author`; password in `docker/.env`.
-- `OJS_VERSION=3_3_0-10 docker/setup.sh` does the same for a 3.3.0 release, next to 3.5: project `bulk-galley-assets-3_3_0-10`, port 8310 (8300 + last number), settings in `docker/.env.3_3_0-10`. Tested with -10 and -25.
+- `OJS_VERSION=3_3_0-10 docker/setup.sh` does the same for a 3.3.0 release, next to 3.5: project `bulk-galley-assets-3_3_0-10`, port 8310 (8300 + last number), settings in `docker/.env.3_3_0-10`. Tested with all five.
+- `WITHOUT_PLUGIN=1 docker/setup.sh`, also with `OJS_VERSION`, starts an install without the plugin, to try the package: ports 8180 and 8400 + last number, settings in `docker/.env.package` and `docker/.env.3_3_0-10.package`, project names end in `-package`.
 - `docker compose -f docker/compose.yaml down -v` deletes 3.5. Also remove `docker/.env` to change the version. For 3.3 use `docker compose -p bulk-galley-assets-3_3_0-10 down -v`.
 - In the 3.3 images, run PHP tools as the web server's user (`exec -u apache`). Files made by root can't be changed by OJS.
 - 3.3 shows "There was a problem sending an email" at some steps, because the test install has no mail server.
@@ -26,6 +27,14 @@ OJS generic plugin: attach many images and stylesheets at once as dependent file
 - OJS lists a plugin that is only on disk and lets you tick it, but loads it only if it has a row in the `versions` table. `setup.sh` adds the row with `lib/pkp/tools/installPluginVersion.php`.
 - `docker run --rm -v "$PWD":/p:ro php:7.3-cli php /p/tests/referenceChecker.php` tests the search for missing files on PHP 7.3, without OJS. `tests/fileChecker.php` tests the file checks in the same way. `tests/zipReader.php` needs the PHP extension `zip`, which that image lacks: use `docker run --rm --entrypoint php -v "$PWD":/p:ro pkpofficial/ojs:3_3_0-10 /p/tests/zipReader.php` (PHP 7.3).
 - Submission 1 is a draft, submission 2 is published. The sample galleys reference `missing-figure.png` on purpose. `docker/seed/fixtures/sample-files.zip` has a different `figure-1.png`, two files named `logo.png`, a text file and a `__MACOSX` folder on purpose.
+
+## Package
+
+- `tools/package.sh` builds `dist/bulkGalleyAssets-<version>.tar.gz` from the last commit. It lists the files that go in: add new files at the top level there.
+- Raise `<release>` in `version.xml` for every new package. OJS refuses to upgrade to the same or a lower version, and refuses a lower one even after the plugin was deleted (tested).
+- 3.3 needs the folder in the package to be named like the letters and digits at the start of the file name, and unpacks with the server's `tar`, which can be BusyBox. 3.5 uses PHP's `PharData`. Both accept the `ustar` format (tested on all six).
+- Install, Upgrade and Delete through the plugin page work on all six. Attached files stay after Delete (tested).
+- After an upgrade or an install, run the upload on a draft and a published article, not only the installer.
 
 ## How OJS 3.5.0-6 handles dependent files
 
@@ -89,7 +98,7 @@ From the source of all five 3.3.0 releases listed under Rules, unless marked as 
 - The official images for 3.3.0-10, 3.3.0-25 and 3.5.0-6 have the PHP extension `zip` (tested).
 - Official images exist for all five. The web installer completed on 3.3.0-10 and 3.3.0-25 (tested). It needs the locale `en_US`, not `en`.
 
-Differences between the 3.3.0 releases:
+Differences between the 3.3.0 releases. The first two rows are tested on all five:
 
 | | -10 | -11, -13, -22 | -25 |
 | --- | --- | --- | --- |

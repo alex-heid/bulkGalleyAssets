@@ -49,7 +49,7 @@ I recommend upgrading the four older 3.3 installs to 3.3.0-25. There, each new v
 3. **Upload several files:** check types and permissions, show the list, ask before replacing, attach.
 4. **ZIP upload:** the same flow with a ZIP.
 5. **OJS 3.3:** the menu item, file storage and Docker test install for 3.3, tested on 3.3.0-10 and 3.3.0-25, the oldest and newest you run.
-6. **Release package:** a `.tar.gz` that installs through the OJS plugin page, with instructions. It is installed once on each of your six versions in Docker.
+6. **Release package:** a `.tar.gz` that installs through the OJS plugin page, with instructions. It is installed once on each of your six versions in Docker. See [Install](../README.md#install).
 
 Each step is tested in Docker as `editor` and `author`, on HTML and XML galleys, on the draft and the published article.
 

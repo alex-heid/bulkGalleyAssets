@@ -1,0 +1,14 @@
+# Used by docker/setup.sh with WITHOUT_PLUGIN=1: an OJS that doesn't have the plugin,
+# to try the package on the plugin page.
+services:
+  ojs:
+    volumes: !override
+      - files:/var/www/files
+      - public:/var/www/html/public
+      - ./seed:/opt/seed:ro
+      # Keeps an installed plugin when the container is recreated.
+      - plugins:/var/www/html/plugins/generic
+    tmpfs: !reset []
+
+volumes:
+  plugins:

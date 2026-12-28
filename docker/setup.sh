@@ -4,6 +4,8 @@
 #
 #   docker/setup.sh                          OJS 3.5
 #   OJS_VERSION=3_3_0-10 docker/setup.sh     OJS 3.3, next to the 3.5 install
+#   WITHOUT_PLUGIN=1 docker/setup.sh         OJS without the plugin, next to the others,
+#                                            to try the package. Also works with OJS_VERSION.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -24,6 +26,14 @@ case "${OJS_VERSION:-}" in
     default_port=8080
     ;;
 esac
+
+compose_files=(-f compose.yaml)
+if [ -n "${WITHOUT_PLUGIN:-}" ]; then
+  compose_files+=(-f compose.package.yaml)
+  env_file="${env_file}.package"
+  project="${project}-package"
+  default_port=$((default_port + 100))
+fi
 
 if [ ! -f "$env_file" ]; then
   (
@@ -64,7 +74,7 @@ case "$OJS_VERSION" in
 esac
 base_url="http://localhost:${OJS_PORT}"
 
-compose() { docker compose --env-file "$env_file" -p "$project" "$@"; }
+compose() { docker compose "${compose_files[@]}" --env-file "$env_file" -p "$project" "$@"; }
 ojs() { compose exec -T "$@"; }
 
 compose up -d --wait db
@@ -83,10 +93,10 @@ if ojs ojs grep -q '^installed = On' config.inc.php; then
 else
   echo "Installing OJS ${OJS_VERSION}..."
   ojs ojs sed -i "s|^base_url = .*|base_url = \"${base_url}\"|" config.inc.php
-  if [ "$locale" = en_US ]; then
+  if [ "$project" != bulk-galley-assets ]; then
     # Browsers share cookies between ports. With the same name, signing in to one
     # install would sign you out of the other.
-    ojs ojs sed -i "s|^session_cookie_name = .*|session_cookie_name = OJS${OJS_VERSION//[^0-9]/}|" config.inc.php
+    ojs ojs sed -i "s|^session_cookie_name = .*|session_cookie_name = OJS${OJS_PORT}|" config.inc.php
   fi
   page=$(curl -sS "$base_url/$installer" \
     --data-urlencode "installing=0" \
@@ -116,9 +126,11 @@ fi
 
 ojs ${php_user[@]+"${php_user[@]}"} -e OJS_TEST_PASSWORD="$OJS_TEST_PASSWORD" ojs php "/opt/seed/${seed}"
 
-# OJS only loads plugins that are listed in its database. An install that was made
-# before the plugin existed doesn't list it yet.
-ojs ${php_user[@]+"${php_user[@]}"} ojs php lib/pkp/tools/installPluginVersion.php plugins/generic/bulkGalleyAssets/version.xml
+if [ -z "${WITHOUT_PLUGIN:-}" ]; then
+  # OJS only loads plugins that are listed in its database. An install that was made
+  # before the plugin existed doesn't list it yet.
+  ojs ${php_user[@]+"${php_user[@]}"} ojs php lib/pkp/tools/installPluginVersion.php plugins/generic/bulkGalleyAssets/version.xml
+fi
 
 cat <<DONE
 
