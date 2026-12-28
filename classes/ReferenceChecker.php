@@ -23,6 +23,7 @@ class ReferenceChecker
     public const PROBLEM_CHARACTERS = 'characters';
     public const PROBLEM_QUOTES = 'quotes';
     public const PROBLEM_CSS_URL = 'cssUrl';
+    public const PROBLEM_CSS_URL_VERSION = 'cssUrlVersion';
     public const PROBLEM_PLACE = 'place';
     public const PROBLEM_SIMILAR_NAME = 'similarName';
     public const PROBLEM_INSIDE_CSS = 'insideCss';
@@ -39,16 +40,21 @@ class ReferenceChecker
     /** @var bool */
     private $isHtml;
 
+    /** @var bool */
+    private $connectsCssUrls;
+
     /** @var array[] Each with 'raw', 'name', 'problem' (null if OJS can connect it) and 'isCss' */
     private $references = [];
 
     /**
      * @param string $contents The text of the galley file
      * @param bool $isHtml Whether it is an HTML galley. If not, it is XML.
+     * @param bool $connectsCssUrls Whether this OJS release replaces url(name). 3.3.0-10 doesn't.
      */
-    public function __construct(string $contents, bool $isHtml)
+    public function __construct(string $contents, bool $isHtml, bool $connectsCssUrls = true)
     {
         $this->isHtml = $isHtml;
+        $this->connectsCssUrls = $connectsCssUrls;
         $this->readGalley(self::toUtf8($contents));
     }
 
@@ -205,6 +211,8 @@ class ReferenceChecker
             $problem = null;
             if ($found['isImport']) {
                 $problem = self::PROBLEM_PLACE;
+            } elseif (!$this->connectsCssUrls) {
+                $problem = self::PROBLEM_CSS_URL_VERSION;
             } elseif (!preg_match('/^url\([^\s"\'\/\\\\]+\)$/i', $found['text'])) {
                 // OJS only replaces url(name): without quotes, spaces or a folder.
                 $problem = self::PROBLEM_CSS_URL;

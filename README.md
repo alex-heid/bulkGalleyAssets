@@ -2,7 +2,9 @@
 
 A plugin for Open Journal Systems (OJS) that attaches many images and stylesheets to an HTML or XML galley at once.
 
-**Status: in development.** On OJS 3.5 the plugin can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. There you can add several images and stylesheets at once, or a ZIP that contains them, choose what happens to files that already exist, and see which files the galley refers to are still missing. OJS 3.3 is not supported yet. See [the plan for version 1](docs/plan.md).
+**Status: in development.** The plugin works on OJS 3.5 and 3.3. It can be enabled and adds a menu item, **Add images and styles**, to HTML and XML galleys. There you can add several images and stylesheets at once, or a ZIP that contains them, choose what happens to files that already exist, and see which files the galley refers to are still missing.
+
+In OJS 3.3 you find it by clicking the small arrow next to the galley. OJS 3.3 doesn't allow changes to the galleys of a published version, so there the menu item only appears for unpublished versions. There is no package to install on a real journal yet. See [the plan for version 1](docs/plan.md).
 
 ## Local test install
 
@@ -28,6 +30,19 @@ Sign in as `admin`, `editor` or `author`. The password is `OJS_TEST_PASSWORD` in
 
 To turn the plugin on, sign in as `admin`, open Settings > Website > Plugins, and tick **Bulk Galley Assets** under Generic Plugins. If it is listed but does nothing, run `docker/setup.sh` again: it registers the plugin in an install that is older than the plugin.
 
+### OJS 3.3
+
+Start any OJS 3.3.0 release next to the 3.5 install, each with its own journal and password:
+
+```sh
+OJS_VERSION=3_3_0-10 docker/setup.sh
+OJS_VERSION=3_3_0-25 docker/setup.sh
+```
+
+They run at <http://localhost:8310/testjournal> and <http://localhost:8325/testjournal>: the port is 8300 plus the last number of the release. The passwords are in `docker/.env.3_3_0-10` and `docker/.env.3_3_0-25`. The script prints the commands to stop or delete each one.
+
+### Other releases and ports
+
 To use another OJS 3.5 release or port, delete the install and start again:
 
 ```sh
@@ -36,4 +51,4 @@ rm docker/.env
 OJS_VERSION=3_5_0-6 OJS_PORT=8081 docker/setup.sh
 ```
 
-The version must be a tag of the [official OJS image](https://hub.docker.com/r/pkpofficial/ojs/tags). OJS 3.3 is planned but not supported by this script yet.
+The version must be a tag of the [official OJS image](https://hub.docker.com/r/pkpofficial/ojs/tags).
