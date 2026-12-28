@@ -2,6 +2,9 @@
 /docker/.env
 /docker/.env.*
 
+# Built by tools/package.sh
+/dist/
+
 # Dependencies and OS files
 /node_modules/
 /vendor/
